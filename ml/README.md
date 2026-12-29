@@ -9,11 +9,13 @@ ml/
 ├── requirements.txt             # PyTorch (CUDA 12.6), TorchVision, OpenCV, NumPy
 ├── nagar_ai/
 │   ├── config.py                # Canonical classes, RDD2022 map, seed_everything()
-│   ├── schema.py                # Prediction & MediaReport schemas
+│   ├── schema.py                # Prediction, GeoLocation & MediaReport schemas
+│   ├── geo.py                   # EXIF GPS/time, CSV/GPX interpolation, GeoJSON export
+│   ├── map_viewer.py            # Interactive OpenStreetMap + Leaflet map renderer
 │   ├── model.py                 # PyTorch Faster R-CNN (MobileNetV3-FPN / ResNet50-FPN-v2)
-│   ├── pipeline.py              # Image & frame-sampled video inference pipeline
+│   ├── pipeline.py              # Image & frame-sampled video inference + GPS association
 │   ├── visualizer.py            # OpenCV bounding-box & confidence overlay renderer
-│   └── cli.py                   # CLI runner
+│   └── cli.py                   # CLI runner (detection + GeoJSON + OSM map)
 ├── training/
 │   └── train_baseline.py        # Reproducible PyTorch trainer for YOLO-format datasets
 └── evaluation/
@@ -29,13 +31,18 @@ ml\.venv\Scripts\pip.exe install -r ml\requirements.txt
 
 ## Usage
 
-### 1. Run detection on an image or video
+### 1. Run detection on an image or video (with GPS & OpenStreetMap export)
 ```powershell
 ml\.venv\Scripts\python.exe -m nagar_ai.cli path\to\road_001.jpg `
   --weights ml\weights\baseline.pt `
+  --lat 27.7001 --lon 85.3330 --gps-accuracy-m 8.5 `
+  --captured-at 2026-12-29T08:30:00Z `
   --out-vis ml\outputs\road_001_vis.jpg `
-  --out-json ml\outputs\road_001.json
+  --out-json ml\outputs\road_001.json `
+  --out-geojson ml\outputs\road_001.geojson `
+  --out-map ml\outputs\nagar_map.html
 ```
+For video clips, pass `--gps-track path\to\route.csv` (or `.gpx`) to interpolate each sampled frame's coordinates by timestamp.
 *(Run from `d:\nagar\ml` or set `PYTHONPATH=d:\nagar\ml`.)*
 
 ### 2. Train baseline model on YOLO-format road-damage data (e.g., RDD2022)

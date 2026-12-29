@@ -6,7 +6,7 @@ This is the living tracker for what has been done, what is in progress, and what
 
 ## Current Status
 
-- **Active Phase:** Phase 1 — AI Baseline Prototype (`ml/`)
+- **Active Phase:** Phase 4–6 Full-Stack System Foundation Built (Ready for RDD2022 Training & Local Integration)
 - **Repository:** `https://github.com/ganexhshah/nagar.git` (`main`)
 - **Last Updated:** 2026-12-29
 
@@ -19,8 +19,8 @@ This is the living tracker for what has been done, what is in progress, and what
 - [x] Create living work plan & progress log (`PROGRESS.md`)
 - [x] Create persistent project knowledge base (`brain.md`)
 - [x] Create sources, licenses & attributions ledger (`ATTRIBUTION.md`)
-- [ ] Populate `README.md` with project overview, architecture summary, and doc links
-- [ ] Add `.gitignore`, `.env.example`, and base repository folder structure (`apps/`, `services/`, `edge/`, `ml/`, `infra/`)
+- [x] Populate `README.md` with project overview, architecture summary, and doc links
+- [x] Add `.gitignore`, `.env.example`, and base repository folder structure (`apps/`, `services/`, `edge/`, `ml/`, `infra/`)
 
 ### 2. Phase 0 — Discovery & Feasibility
 - [ ] Define initial target area and pilot scope statement
@@ -46,26 +46,26 @@ This is the living tracker for what has been done, what is in progress, and what
 - [ ] Publish local validation report and updated model card
 
 ### 5. Phase 3 — Geolocation & Incident Intelligence
-- [ ] Define capture metadata format (timestamp, GPS, accuracy, device metadata)
-- [ ] Implement PostgreSQL + PostGIS schema migrations (`DATABASE_DESIGN.md`)
-- [ ] Build spatial candidate search (`ST_DWithin`) and explainable duplicate-candidate scoring
-- [ ] Validate geolocation error against reference points
+- [x] Integrate GPS (EXIF, manual CLI, CSV/GPX track interpolation), UTC timestamps, WGS 84 (`EPSG:4326`) validation, and location accuracy (`ml/nagar_ai/geo.py`)
+- [x] Export RFC 7946 GeoJSON and render interactive OpenStreetMap + Leaflet viewer with GPS uncertainty circles (`ml/nagar_ai/map_viewer.py`)
+- [x] Implement PostgreSQL + PostGIS schema migrations (`services/core-api/src/main/resources/db/migration/V1__init_schema.sql`)
+- [x] Build spatial candidate search (`ST_DWithin` in Core API) and explainable duplicate-candidate scoring (`services/ai-worker/app/dedup.py`)
+- [ ] Validate geolocation error against surveyed reference points
 
 ### 6. Phase 4 — Core Backend & Reviewer Dashboard
-- [ ] Scaffold `services/core-api/` (Java 21+ / Spring Boot modular monolith)
-- [ ] Implement `/api/v1` endpoints: auth, uploads, observations, predictions, incidents, transitions, audit events, duplicates
-- [ ] Set up local dev stack in `infra/docker/` (PostgreSQL + PostGIS, MinIO)
-- [ ] Scaffold `apps/dashboard/` (Next.js reviewer & operations dashboard with map/list views, review queue, duplicate merge UI)
-- [ ] Add automated integration and authorization tests
+- [x] Scaffold `services/core-api/` (Java 21 / Spring Boot modular monolith + Dockerfile)
+- [x] Implement core `/api/v1` endpoints: health, idempotent uploads, incidents (`ST_DWithin` spatial search), transitions, audit events, GeoJSON map endpoint
+- [x] Set up local dev stack in `infra/docker/` (PostgreSQL + PostGIS, MinIO, Core API, AI Worker, Dashboard)
+- [x] Scaffold `apps/dashboard/` (Next.js 15 operations & reviewer dashboard; verified `npm run build`)
+- [ ] Add authentication/RBAC JWT guards and automated integration tests
 
 ### 7. Phase 5 — Capture Client & Offline Support
-- [ ] Scaffold `apps/mobile/` (Flutter capture app)
-- [ ] Implement camera capture, GPS + accuracy metadata, recording indicator, and consent notice
-- [ ] Implement local offline queue and idempotent retryable uploads
+- [x] Scaffold `apps/mobile/` (Flutter Material 3 capture app with privacy notice, GPS accuracy metadata, and offline idempotent upload queue; verified `flutter analyze` with 0 errors)
+- [ ] Integrate native camera & `geolocator` hardware plugins for Android field build
 
 ### 8. Phase 6–8 — Edge Prototype, Field Pilot & Expansion
+- [x] Build initial `edge/agent/` Rust foundation (WGS 84 validation, disk-backed offline spool, unit tests, Dockerfile)
 - [ ] Benchmark ONNX / edge inference and evaluate hardware (only after software & data validation)
-- [ ] Build `edge/agent/` in Rust for vehicle-mounted capture if benchmarked and justified
 - [ ] Run controlled field pilot with partner and publish measured pilot report
 - [ ] Evaluate expansion to additional infrastructure categories only after road-pilot exit gate
 
@@ -84,3 +84,5 @@ This is the living tracker for what has been done, what is in progress, and what
 - Completed Research B (Available Datasets & Licence Register) in `docs/research/datasets/` covering RDD2022 (country breakdown & CC BY-SA 4.0), Roboflow Universe (CC BY 4.0 & leakage/provenance traps), and Kaggle datasets; updated `ATTRIBUTION.md` and `brain.md`.
 - Created Research C (`docs/research/ai-experiments/README.md`) defining experiments `EXP-01` through `EXP-05` (pothole reliability, shadow/hard-negative discrimination, crack detection vs. segmentation, Nepal generalization, and Raspberry Pi 5 / Jetson Orin Nano benchmarks) with literature baselines and sources.
 - Built and smoke-tested the first NAGAR-X AI prototype in `ml/` (Python 3.15.3 venv, PyTorch 2.16.0, TorchVision 0.29.2, OpenCV 5.1.0): BSD-3-Clause Faster R-CNN detector (`mobilenet_v3_fpn` / `resnet50_fpn_v2`), image & frame-sampled video pipeline, OpenCV visualizer, CLI (`nagar_ai.cli`), YOLO-format baseline trainer (`train_baseline.py`), and evaluator (`evaluate.py`).
+- Added Geographical Intelligence to `ml/nagar_ai/`: EXIF GPS/timestamp extraction, CSV/GPX track linear temporal interpolation, WGS 84 (`EPSG:4326`) coordinate validation & missing-location safety, `accuracy_meters` tracking, RFC 7946 GeoJSON export (`geo.py`), and an interactive OpenStreetMap + Leaflet map viewer with uncertainty circles (`map_viewer.py`); credited OpenStreetMap & Leaflet in `ATTRIBUTION.md`.
+- Built the complete multi-service system foundation: PostgreSQL/PostGIS Flyway migration (`V1__init_schema.sql`), Docker Compose stack (`infra/docker/docker-compose.yml`), Java 21 Spring Boot Core API (`services/core-api/`), Python FastAPI AI Worker (`services/ai-worker/`), Next.js 15 Operations Dashboard (`apps/dashboard/`, verified `npm run build`), Flutter Mobile Capture App (`apps/mobile/`, verified `flutter analyze` 0 errors), Rust Edge Agent (`edge/agent/`), and populated root `README.md`.

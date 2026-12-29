@@ -45,6 +45,12 @@ NAGAR-X builds on open research, public datasets, and open-source software. Ever
 | **Spring Boot** | Broadcom / Spring Team | [spring.io/projects/spring-boot](https://spring.io/projects/spring-boot) | **Apache 2.0** | Core REST API modular monolith (`services/core-api/`). |
 | **Next.js** | Vercel & Contributors | [nextjs.org](https://nextjs.org/) | **MIT** | Reviewer & operations web dashboard (`apps/dashboard/`). |
 | **Flutter** | Google & Flutter Contributors | [flutter.dev](https://flutter.dev/) | **BSD-3-Clause** | Field capture mobile application (`apps/mobile/`). |
+| **OpenStreetMap** | OpenStreetMap Contributors | [openstreetmap.org/copyright](https://www.openstreetmap.org/copyright) | **ODbL 1.0** | Base map tiles for displaying geolocated road-damage observations (`ml/nagar_ai/map_viewer.py`). Always display `© OpenStreetMap contributors`. |
+| **Leaflet** | Volodymyr Agafonkin & Leaflet Contributors | [leafletjs.com](https://leafletjs.com/) | **BSD-2-Clause** | Interactive map rendering, damage-class layer toggles, and GPS accuracy uncertainty circles (`ml/nagar_ai/map_viewer.py`). |
+| **FastAPI & Uvicorn** | Sebastián Ramírez & Encode OSS | [fastapi.tiangolo.com](https://fastapi.tiangolo.com/) | **MIT** / **BSD-3-Clause** | HTTP AI Intelligence Worker service (`services/ai-worker/`). |
+| **Flyway** | Redgate / Flyway Contributors | [flywaydb.org](https://flywaydb.org/) | **Apache 2.0** | Versioned PostgreSQL + PostGIS database migrations (`services/core-api/`). |
+| **MinIO** | MinIO, Inc. | [min.io](https://min.io/) | **GNU AGPL-3.0** *(local dev S3-compatible object storage)* | Local S3-compatible object storage in `infra/docker/docker-compose.yml` (replace with cloud S3 or verify license for production). |
+| **Rust & Serde** | Rust Foundation & Serde Contributors | [rust-lang.org](https://www.rust-lang.org/) · [serde.rs](https://serde.rs/) | **MIT / Apache 2.0** | Edge processing engine (`edge/agent/`). |
 
 ---
 

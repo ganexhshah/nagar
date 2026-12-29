@@ -1,0 +1,17 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: nagarx-core-api
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/nagarx}
+    username: ${SPRING_DATASOURCE_USERNAME:nagarx}
+    password: ${SPRING_DATASOURCE_PASSWORD:nagarx_dev_password}
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+nagar:
+  ai-worker-url: ${NAGAR_AI_WORKER_URL:http://localhost:8000}
+  internal-token: ${NAGAR_INTERNAL_TOKEN:dev-internal-token}

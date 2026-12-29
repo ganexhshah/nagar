@@ -28,3 +28,21 @@ ml/experiments/runs/
 Thumbs.db
 .vscode/
 .idea/
+
+# Node / Next.js
+node_modules/
+apps/dashboard/.next/
+apps/dashboard/out/
+
+# Java / Maven
+services/core-api/target/
+
+# Rust / Cargo
+edge/agent/target/
+edge/agent/spool/
+
+# Flutter / Dart
+apps/mobile/.dart_tool/
+apps/mobile/build/
+apps/mobile/.flutter-plugins*
+

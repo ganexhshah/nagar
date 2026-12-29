@@ -1,0 +1,77 @@
+name: nagar-x
+
+services:
+  postgis:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: nagarx-postgis
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nagarx}
+      POSTGRES_USER: ${POSTGRES_USER:-nagarx}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nagarx_dev_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgis_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nagarx} -d ${POSTGRES_DB:-nagarx}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    container_name: nagarx-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-nagarx_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-nagarx_minio_dev}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  ai-worker:
+    build:
+      context: ../..
+      dockerfile: services/ai-worker/Dockerfile
+    container_name: nagarx-ai-worker
+    environment:
+      CORE_API_URL: http://core-api:8080
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-dev-internal-token}
+      NAGAR_CONF_THRESHOLD: "0.5"
+    ports:
+      - "${AI_WORKER_PORT:-8000}:8000"
+
+  core-api:
+    build:
+      context: ../../services/core-api
+      dockerfile: Dockerfile
+    container_name: nagarx-core-api
+    depends_on:
+      postgis:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgis:5432/${POSTGRES_DB:-nagarx}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-nagarx}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-nagarx_dev_password}
+      NAGAR_AI_WORKER_URL: http://ai-worker:8000
+      NAGAR_INTERNAL_TOKEN: ${INTERNAL_SERVICE_TOKEN:-dev-internal-token}
+    ports:
+      - "${CORE_API_PORT:-8080}:8080"
+
+  dashboard:
+    build:
+      context: ../../apps/dashboard
+      dockerfile: Dockerfile
+    container_name: nagarx-dashboard
+    depends_on:
+      - core-api
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:${CORE_API_PORT:-8080}/api/v1
+    ports:
+      - "${DASHBOARD_PORT:-3000}:3000"
+
+volumes:
+  postgis_data:
+  minio_data:

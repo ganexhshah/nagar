@@ -1,8 +1,9 @@
-"""OpenCV image & video processing pipeline for NAGAR-X."""
+"""OpenCV image & video processing pipeline with GPS & timestamp association."""
 
 from __future__ import annotations
 
 import time
+from datetime import timedelta
 from pathlib import Path
 from typing import Optional, Tuple
 
@@ -10,8 +11,15 @@ import cv2
 import numpy as np
 
 from .config import SUPPORTED_IMAGE_EXTS, SUPPORTED_VIDEO_EXTS
+from .geo import (
+    GpsTrack,
+    compute_frame_utc,
+    extract_exif_geo_and_time,
+    format_iso_utc,
+    resolve_capture_start_time,
+)
 from .model import RoadDamageDetector
-from .schema import FrameResult, MediaReport
+from .schema import FrameResult, GeoLocation, MediaReport
 from .visualizer import draw_detections
 
 
@@ -46,11 +54,25 @@ def process_image(
     detector: RoadDamageDetector,
     max_dim: Optional[int] = 1024,
     output_vis_path: Optional[Path] = None,
+    manual_location: Optional[GeoLocation] = None,
+    captured_at_iso: Optional[str] = None,
+    gps_track: Optional[GpsTrack] = None,
 ) -> Tuple[MediaReport, Optional[Path]]:
-    """Run road-damage detection on a single image."""
+    """Run road-damage detection on a single image and associate GPS + timestamp."""
     bgr = cv2.imread(str(image_path))
     if bgr is None:
         raise FileNotFoundError(f"Could not read image: {image_path}")
+
+    exif_geo, exif_dt = extract_exif_geo_and_time(image_path)
+    capture_dt = resolve_capture_start_time(
+        image_path, override_iso=captured_at_iso, exif_dt=exif_dt
+    )
+    captured_at_str = format_iso_utc(capture_dt)
+
+    # Priority: explicit manual CLI override -> EXIF GPS -> GPS track interpolation -> None
+    location: Optional[GeoLocation] = manual_location or exif_geo
+    if location is None and gps_track is not None:
+        location = gps_track.interpolate(capture_dt)
 
     bgr = resize_if_needed(bgr, max_dim)
     rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
@@ -70,6 +92,7 @@ def process_image(
     report = MediaReport(
         source_path=str(image_path),
         media_type="image",
+        captured_at=captured_at_str,
         model_name=detector.model_name,
         model_version=detector.model_version,
         weights_loaded=detector.weights_loaded,
@@ -81,6 +104,8 @@ def process_image(
             FrameResult(
                 frame_index=0,
                 timestamp_sec=0.0,
+                captured_at=captured_at_str,
+                location=location,
                 width=w,
                 height=h,
                 detections=detections,
@@ -97,11 +122,17 @@ def process_video(
     max_frames: Optional[int] = None,
     max_dim: Optional[int] = 1024,
     output_vis_path: Optional[Path] = None,
+    manual_location: Optional[GeoLocation] = None,
+    captured_at_iso: Optional[str] = None,
+    gps_track: Optional[GpsTrack] = None,
 ) -> Tuple[MediaReport, Optional[Path]]:
-    """Run frame-sampled road-damage detection on a video clip."""
+    """Run frame-sampled road-damage detection on a video with per-frame GPS interpolation."""
     cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
         raise FileNotFoundError(f"Could not open video: {video_path}")
+
+    start_dt = resolve_capture_start_time(video_path, override_iso=captured_at_iso)
+    start_iso = format_iso_utc(start_dt)
 
     native_fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
     step = max(1, int(round(native_fps / max(sample_fps, 0.1))))
@@ -120,6 +151,17 @@ def process_video(
                 break
 
             if frame_idx % step == 0:
+                offset_sec = frame_idx / native_fps
+                frame_dt = start_dt + timedelta(seconds=offset_sec)
+                frame_iso = compute_frame_utc(start_dt, offset_sec)
+
+                # For video: prefer GPS track interpolation per frame, else manual fallback
+                frame_loc: Optional[GeoLocation] = None
+                if gps_track is not None:
+                    frame_loc = gps_track.interpolate(frame_dt)
+                if frame_loc is None:
+                    frame_loc = manual_location
+
                 bgr_proc = resize_if_needed(bgr, max_dim)
                 rgb = cv2.cvtColor(bgr_proc, cv2.COLOR_BGR2RGB)
                 h, w = rgb.shape[:2]
@@ -131,7 +173,9 @@ def process_video(
                 frame_results.append(
                     FrameResult(
                         frame_index=frame_idx,
-                        timestamp_sec=frame_idx / native_fps,
+                        timestamp_sec=offset_sec,
+                        captured_at=frame_iso,
+                        location=frame_loc,
                         width=w,
                         height=h,
                         detections=detections,
@@ -165,6 +209,7 @@ def process_video(
     report = MediaReport(
         source_path=str(video_path),
         media_type="video",
+        captured_at=start_iso,
         model_name=detector.model_name,
         model_version=detector.model_version,
         weights_loaded=detector.weights_loaded,
