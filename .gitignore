@@ -1,0 +1,30 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+*.egg-info/
+.pytest_cache/
+
+# ML Datasets, Weights & Run Outputs (keep out of git)
+ml/datasets/raw/
+ml/datasets/processed/
+ml/weights/*.pt
+ml/weights/*.pth
+ml/weights/*.onnx
+ml/outputs/
+ml/experiments/runs/
+
+# Environment & Secrets
+.env
+.env.local
+*.pem
+*.key
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

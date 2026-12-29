@@ -1,0 +1,11 @@
+# NAGAR-X ML Prototype Requirements (Python 3.15 / PyTorch CUDA 12.6)
+# Install PyTorch CUDA wheels first:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
+--extra-index-url https://download.pytorch.org/whl/cu126
+
+torch>=2.5.0
+torchvision>=0.20.0
+opencv-python>=4.10.0
+numpy>=2.0.0
+Pillow>=10.4.0
+PyYAML>=6.0.2

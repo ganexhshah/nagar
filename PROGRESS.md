@@ -1,0 +1,86 @@
+# NAGAR-X — Work Plan & Progress Log
+
+This is the living tracker for what has been done, what is in progress, and what we will do next on **NAGAR-X**. Every milestone, change, or task completed will be updated here.
+
+---
+
+## Current Status
+
+- **Active Phase:** Phase 1 — AI Baseline Prototype (`ml/`)
+- **Repository:** `https://github.com/ganexhshah/nagar.git` (`main`)
+- **Last Updated:** 2026-12-29
+
+---
+
+## Master Action Plan
+
+### 1. Repository & Project Foundation
+- [x] Initialize Git repository on `main` and push initial docs to GitHub
+- [x] Create living work plan & progress log (`PROGRESS.md`)
+- [x] Create persistent project knowledge base (`brain.md`)
+- [x] Create sources, licenses & attributions ledger (`ATTRIBUTION.md`)
+- [ ] Populate `README.md` with project overview, architecture summary, and doc links
+- [ ] Add `.gitignore`, `.env.example`, and base repository folder structure (`apps/`, `services/`, `edge/`, `ml/`, `infra/`)
+
+### 2. Phase 0 — Discovery & Feasibility
+- [ ] Define initial target area and pilot scope statement
+- [ ] Draft stakeholder interview questions and workflow map
+- [ ] Compile competitor / prior-art review
+- [x] Research AI technology for Road Damage Detection (`docs/research/road-damage-detection/`: YOLO & alternatives, PyTorch/ONNX, CV challenges in Nepal, Image Segmentation)
+- [x] Create dataset & licence register (`docs/research/datasets/`: RDD2022, Roboflow Universe, Kaggle)
+- [x] Design AI experiment plan for 5 core feasibility questions (`docs/research/ai-experiments/README.md`: potholes, shadows, cracks, Nepal conditions, Pi/Jetson)
+- [ ] Draft Annotation Guide v1 (`pothole`, `longitudinal_crack`, `transverse_crack`, hard negatives)
+- [ ] Draft local data collection & privacy protocol
+
+### 3. Phase 1 — AI Baseline (`ml/` & `services/ai-worker/`)
+- [x] Set up reproducible Python / PyTorch environment (`ml/.venv`, `ml/requirements.txt`, `.gitignore`)
+- [x] Build first AI prototype (`ml/nagar_ai/`: PyTorch TorchVision detector, OpenCV image/video pipeline, visualizer, CLI, `ml/training/train_baseline.py`, `ml/evaluation/evaluate.py`) and verify end-to-end smoke test
+- [ ] Inspect public road-damage datasets (RDD2022) and standardize class mapping
+- [ ] Train baseline detector on RDD2022 with geographically/session-separated train / validation / held-out test splits
+- [ ] Generate baseline evaluation report (precision, recall, F1, mAP, error analysis) and Model Card v0.1
+
+### 4. Phase 2 — Local Nepal Data & Validation
+- [ ] Collect permissioned pilot images/video across varied local road, lighting, and weather conditions
+- [ ] Annotate local dataset using Annotation Guide v1 and measure inter-annotator agreement
+- [ ] Fine-tune and evaluate model on held-out local routes
+- [ ] Publish local validation report and updated model card
+
+### 5. Phase 3 — Geolocation & Incident Intelligence
+- [ ] Define capture metadata format (timestamp, GPS, accuracy, device metadata)
+- [ ] Implement PostgreSQL + PostGIS schema migrations (`DATABASE_DESIGN.md`)
+- [ ] Build spatial candidate search (`ST_DWithin`) and explainable duplicate-candidate scoring
+- [ ] Validate geolocation error against reference points
+
+### 6. Phase 4 — Core Backend & Reviewer Dashboard
+- [ ] Scaffold `services/core-api/` (Java 21+ / Spring Boot modular monolith)
+- [ ] Implement `/api/v1` endpoints: auth, uploads, observations, predictions, incidents, transitions, audit events, duplicates
+- [ ] Set up local dev stack in `infra/docker/` (PostgreSQL + PostGIS, MinIO)
+- [ ] Scaffold `apps/dashboard/` (Next.js reviewer & operations dashboard with map/list views, review queue, duplicate merge UI)
+- [ ] Add automated integration and authorization tests
+
+### 7. Phase 5 — Capture Client & Offline Support
+- [ ] Scaffold `apps/mobile/` (Flutter capture app)
+- [ ] Implement camera capture, GPS + accuracy metadata, recording indicator, and consent notice
+- [ ] Implement local offline queue and idempotent retryable uploads
+
+### 8. Phase 6–8 — Edge Prototype, Field Pilot & Expansion
+- [ ] Benchmark ONNX / edge inference and evaluate hardware (only after software & data validation)
+- [ ] Build `edge/agent/` in Rust for vehicle-mounted capture if benchmarked and justified
+- [ ] Run controlled field pilot with partner and publish measured pilot report
+- [ ] Evaluate expansion to additional infrastructure categories only after road-pilot exit gate
+
+---
+
+## Update Log
+
+### 2026-12-29
+- Initialized Git repository on `main` in `d:\nagar`.
+- Pushed initial baseline documentation (`README.md` and 7 files in `docs/`) to `https://github.com/ganexhshah/nagar.git` (commit `5d2902a`).
+- Reviewed all v0.1 project documentation (`PROJECT_VISION.md`, `SYSTEM_ARCHITECTURE.md`, `DATABASE_DESIGN.md`, `API_SPECIFICATION.md`, `AI_RESEARCH.md`, `TECHNICAL_REQUIREMENTS.md`, `DEVELOPMENT_ROADMAP.md`).
+- Created `PROGRESS.md` as the single living plan and progress tracker.
+- Created `brain.md` as the persistent project brain (principles, architecture, domain rules, open decisions, and working agreements).
+- Completed initial AI technology research for Road Damage Detection with sources across 5 files in `docs/research/road-damage-detection/` (YOLO & Apache-2.0 alternatives, PyTorch/Albumentations/ONNX stack, Nepal CV confounders & RDD2022, and Image Segmentation).
+- Created `ATTRIBUTION.md` to credit all datasets, research papers, models, and open-source libraries with authors, official links, and license obligations, and added this rule to `brain.md`.
+- Completed Research B (Available Datasets & Licence Register) in `docs/research/datasets/` covering RDD2022 (country breakdown & CC BY-SA 4.0), Roboflow Universe (CC BY 4.0 & leakage/provenance traps), and Kaggle datasets; updated `ATTRIBUTION.md` and `brain.md`.
+- Created Research C (`docs/research/ai-experiments/README.md`) defining experiments `EXP-01` through `EXP-05` (pothole reliability, shadow/hard-negative discrimination, crack detection vs. segmentation, Nepal generalization, and Raspberry Pi 5 / Jetson Orin Nano benchmarks) with literature baselines and sources.
+- Built and smoke-tested the first NAGAR-X AI prototype in `ml/` (Python 3.15.3 venv, PyTorch 2.16.0, TorchVision 0.29.2, OpenCV 5.1.0): BSD-3-Clause Faster R-CNN detector (`mobilenet_v3_fpn` / `resnet50_fpn_v2`), image & frame-sampled video pipeline, OpenCV visualizer, CLI (`nagar_ai.cli`), YOLO-format baseline trainer (`train_baseline.py`), and evaluator (`evaluate.py`).
