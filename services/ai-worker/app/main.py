@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 # Ensure ml/nagar_ai is importable when running locally or inside Docker
@@ -26,6 +27,17 @@ from nagar_ai.schema import GeoLocation
 from .dedup import rank_duplicate_candidates
 
 app = FastAPI(title="NAGAR-X AI Intelligence Worker", version="0.1.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:3001",
+        "http://127.0.0.1:3001",
+    ],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 _detector: Optional[RoadDamageDetector] = None
 

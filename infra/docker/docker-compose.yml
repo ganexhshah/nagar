@@ -36,7 +36,10 @@ services:
     environment:
       CORE_API_URL: http://core-api:8080
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-dev-internal-token}
-      NAGAR_CONF_THRESHOLD: "0.5"
+      NAGAR_WEIGHTS_PATH: ${NAGAR_WEIGHTS_PATH:-}
+      NAGAR_CONF_THRESHOLD: ${NAGAR_CONF_THRESHOLD:-0.35}
+    volumes:
+      - ../../ml/weights:/app/ml/weights:ro
     ports:
       - "${AI_WORKER_PORT:-8000}:8000"
 

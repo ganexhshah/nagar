@@ -1,7 +1,7 @@
 name: nagar_mobile
-description: NAGAR-X field road-damage capture application with offline-tolerant idempotent uploads.
+description: NAGAR-X field road-damage capture application with Hands-Free Live Ride Mode and offline-tolerant uploads.
 publish_to: "none"
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -9,7 +9,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  camera: ^0.12.0
+  geolocator: ^14.0.0
   http: ^1.2.2
+  path_provider: ^2.1.5
+  wakelock_plus: ^1.2.8
 
 dev_dependencies:
   flutter_test:

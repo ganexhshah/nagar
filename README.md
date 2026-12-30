@@ -14,7 +14,7 @@ NAGAR-X is an AI-assisted infrastructure observation and incident-management sys
 |---|---|---|---|
 | **AI Research & Prototype** | Python 3.15, PyTorch, TorchVision, OpenCV, Leaflet/OSM | [ml/](ml/README.md) | Smoke-tested (image/video CLI, GPS/EXIF/GPX/CSV, GeoJSON, OSM map, trainer, evaluator) |
 | **AI Intelligence Worker** | Python, FastAPI, PyTorch | [services/ai-worker/](services/ai-worker/) | HTTP inference (`/infer/image`) + uncertainty-aware duplicate scoring (`/duplicates/score`) |
-| **Core Backend API** | Java 21, Spring Boot, Flyway | [services/core-api/](services/core-api/) | `/api/v1` REST API (incidents, transitions, audit events, idempotent uploads, PostGIS `ST_DWithin`) |
+| **Core Backend API** | Java 25, Spring Boot, Flyway | [services/core-api/](services/core-api/) | `/api/v1` REST API (incidents, transitions, audit events, idempotent uploads, PostGIS `ST_DWithin`) |
 | **Geographic Database** | PostgreSQL 16 + PostGIS 3.4 | [V1__init_schema.sql](services/core-api/src/main/resources/db/migration/V1__init_schema.sql) | Full logical schema + GiST spatial indexes |
 | **Operations Dashboard** | Next.js 15, React 19, TypeScript | [apps/dashboard/](apps/dashboard/) | Reviewer queue, status/class filters, transition actions, OSM links |
 | **Mobile Capture App** | Flutter (Material 3) | [apps/mobile/](apps/mobile/) | Privacy notice, GPS accuracy metadata, offline idempotent upload queue |

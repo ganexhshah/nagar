@@ -73,7 +73,7 @@
 ### Prototype
 Use a small number of deployable components:
 1. **Capture client:** Flutter app or a command-line/video ingestion tool for early experiments.
-2. **Core API:** Java 21+ with Spring Boot, modular monolith.
+2. **Core API:** Java 25 with Spring Boot, modular monolith.
 3. **AI worker:** Python with PyTorch and an inference interface.
 4. **Database:** PostgreSQL with PostGIS.
 5. **Object storage:** S3-compatible storage such as MinIO for local development.
