@@ -22,6 +22,12 @@ ml/
     └── evaluate.py              # Precision, Recall, F1, mAP@50, hard-negative FP/image
 ```
 
+## Run on Google Colab (Recommended — Saves Local GPU)
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ganexhshah/nagar/blob/main/ml/notebooks/NAGAR_X_Colab_Pipeline.ipynb)
+
+Use [notebooks/NAGAR_X_Colab_Pipeline.ipynb](notebooks/NAGAR_X_Colab_Pipeline.ipynb) to train and evaluate models on a Google Colab T4/L4/A100 GPU with Google Drive checkpoint persistence, keeping local laptop GPU usage minimal.
+
 ## Setup (Windows PowerShell)
 
 ```powershell

@@ -40,6 +40,11 @@ NAGAR-X is an AI-assisted infrastructure observation and incident-management sys
 
 ## Quick Start
 
+### 0. Run AI Training & Inference on Google Colab (Zero Local GPU Load)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ganexhshah/nagar/blob/main/ml/notebooks/NAGAR_X_Colab_Pipeline.ipynb)
+
+Open [NAGAR_X_Colab_Pipeline.ipynb](ml/notebooks/NAGAR_X_Colab_Pipeline.ipynb) in Google Colab (`Runtime → Change runtime type → T4 GPU`) to run PyTorch training, inference, OpenStreetMap export, and evaluation on cloud GPUs and save checkpoints directly to Google Drive.
+
 ### 1. Run the AI Prototype CLI (Image/Video + GPS + OpenStreetMap)
 ```powershell
 $env:PYTHONPATH = "d:\nagar\ml"

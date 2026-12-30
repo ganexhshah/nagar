@@ -35,6 +35,7 @@ This is the living tracker for what has been done, what is in progress, and what
 ### 3. Phase 1 — AI Baseline (`ml/` & `services/ai-worker/`)
 - [x] Set up reproducible Python / PyTorch environment (`ml/.venv`, `ml/requirements.txt`, `.gitignore`)
 - [x] Build first AI prototype (`ml/nagar_ai/`: PyTorch TorchVision detector, OpenCV image/video pipeline, visualizer, CLI, `ml/training/train_baseline.py`, `ml/evaluation/evaluate.py`) and verify end-to-end smoke test
+- [x] Add Google Colab GPU workflow notebook (`ml/notebooks/NAGAR_X_Colab_Pipeline.ipynb`) with Drive persistence so training/inference runs on cloud GPUs instead of the local laptop GPU
 - [ ] Inspect public road-damage datasets (RDD2022) and standardize class mapping
 - [ ] Train baseline detector on RDD2022 with geographically/session-separated train / validation / held-out test splits
 - [ ] Generate baseline evaluation report (precision, recall, F1, mAP, error analysis) and Model Card v0.1
@@ -86,3 +87,6 @@ This is the living tracker for what has been done, what is in progress, and what
 - Built and smoke-tested the first NAGAR-X AI prototype in `ml/` (Python 3.15.3 venv, PyTorch 2.16.0, TorchVision 0.29.2, OpenCV 5.1.0): BSD-3-Clause Faster R-CNN detector (`mobilenet_v3_fpn` / `resnet50_fpn_v2`), image & frame-sampled video pipeline, OpenCV visualizer, CLI (`nagar_ai.cli`), YOLO-format baseline trainer (`train_baseline.py`), and evaluator (`evaluate.py`).
 - Added Geographical Intelligence to `ml/nagar_ai/`: EXIF GPS/timestamp extraction, CSV/GPX track linear temporal interpolation, WGS 84 (`EPSG:4326`) coordinate validation & missing-location safety, `accuracy_meters` tracking, RFC 7946 GeoJSON export (`geo.py`), and an interactive OpenStreetMap + Leaflet map viewer with uncertainty circles (`map_viewer.py`); credited OpenStreetMap & Leaflet in `ATTRIBUTION.md`.
 - Built the complete multi-service system foundation: PostgreSQL/PostGIS Flyway migration (`V1__init_schema.sql`), Docker Compose stack (`infra/docker/docker-compose.yml`), Java 21 Spring Boot Core API (`services/core-api/`), Python FastAPI AI Worker (`services/ai-worker/`), Next.js 15 Operations Dashboard (`apps/dashboard/`, verified `npm run build`), Flutter Mobile Capture App (`apps/mobile/`, verified `flutter analyze` 0 errors), Rust Edge Agent (`edge/agent/`), and populated root `README.md`.
+
+### 2026-12-30
+- Created `ml/notebooks/NAGAR_X_Colab_Pipeline.ipynb` and added one-click **Open in Colab** links in `README.md` and `ml/README.md` so all PyTorch training, inference, geo-mapping, and evaluation can run on Google Colab cloud GPUs with Google Drive checkpoint persistence.
