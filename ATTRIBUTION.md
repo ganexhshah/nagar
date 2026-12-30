@@ -49,7 +49,7 @@ NAGAR-X builds on open research, public datasets, and open-source software. Ever
 | **Leaflet** | Volodymyr Agafonkin & Leaflet Contributors | [leafletjs.com](https://leafletjs.com/) | **BSD-2-Clause** | Interactive map rendering, damage-class layer toggles, and GPS accuracy uncertainty circles (`ml/nagar_ai/map_viewer.py`). |
 | **FastAPI & Uvicorn** | Sebastián Ramírez & Encode OSS | [fastapi.tiangolo.com](https://fastapi.tiangolo.com/) | **MIT** / **BSD-3-Clause** | HTTP AI Intelligence Worker service (`services/ai-worker/`). |
 | **Flyway** | Redgate / Flyway Contributors | [flywaydb.org](https://flywaydb.org/) | **Apache 2.0** | Versioned PostgreSQL + PostGIS database migrations (`services/core-api/`). |
-| **MinIO** | MinIO, Inc. | [min.io](https://min.io/) | **GNU AGPL-3.0** *(local dev S3-compatible object storage)* | Local S3-compatible object storage in `infra/docker/docker-compose.yml` (replace with cloud S3 or verify license for production). |
+| **SeaweedFS** | Chris Lu & SeaweedFS Contributors | [github.com/seaweedfs/seaweedfs](https://github.com/seaweedfs/seaweedfs) | **Apache 2.0** | Local S3-compatible object storage in `infra/docker/docker-compose.yml` (replaced MinIO due to public registry restrictions and AGPL-3.0). |
 | **Rust & Serde** | Rust Foundation & Serde Contributors | [rust-lang.org](https://www.rust-lang.org/) · [serde.rs](https://serde.rs/) | **MIT / Apache 2.0** | Edge processing engine (`edge/agent/`). |
 
 ---

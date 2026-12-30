@@ -3,9 +3,11 @@ WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*
 
-COPY ml/requirements.txt ./ml/requirements.txt
+# Install CPU-only PyTorch wheels for lightweight, zero-GPU-load local Docker inference
+RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
 COPY services/ai-worker/requirements.txt ./services/ai-worker/requirements.txt
-RUN pip install --no-cache-dir -r ml/requirements.txt -r services/ai-worker/requirements.txt
+RUN pip install --no-cache-dir opencv-python-headless numpy Pillow PyYAML -r services/ai-worker/requirements.txt
 
 COPY ml ./ml
 COPY services/ai-worker ./services/ai-worker

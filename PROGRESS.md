@@ -90,3 +90,4 @@ This is the living tracker for what has been done, what is in progress, and what
 
 ### 2026-12-30
 - Created `ml/notebooks/NAGAR_X_Colab_Pipeline.ipynb` and added one-click **Open in Colab** links in `README.md` and `ml/README.md` so all PyTorch training, inference, geo-mapping, and evaluation can run on Google Colab cloud GPUs with Google Drive checkpoint persistence.
+- Verified end-to-end execution of `NAGAR_X_Colab_Pipeline.ipynb` on Google Colab **Tesla T4 GPU (15 GB VRAM)** (`PyTorch 2.14.1+cu130`, `CUDA: True`): cloned `ganexhshah/nagar`, trained `mobilenet_v3_fpn` (3 epochs, `train_loss: 2.5009 → 0.8371`, saved to `MyDrive/nagar-x/weights/nagar_mobilenet_v3_fpn.pt`), ran CUDA inference + GPS/GeoJSON/OpenStreetMap export (`482.8 ms`), and ran `evaluate.py` cleanly.

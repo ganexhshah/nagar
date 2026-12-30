@@ -18,18 +18,15 @@ services:
       timeout: 5s
       retries: 5
 
-  minio:
-    image: minio/minio:latest
-    container_name: nagarx-minio
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-nagarx_minio}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-nagarx_minio_dev}
+  object-storage:
+    image: chrislusf/seaweedfs:latest
+    container_name: nagarx-s3
+    command: server -s3 -s3.port=9000 -dir=/data
     ports:
       - "9000:9000"
-      - "9001:9001"
+      - "9333:9333"
     volumes:
-      - minio_data:/data
+      - s3_data:/data
 
   ai-worker:
     build:
@@ -74,4 +71,4 @@ services:
 
 volumes:
   postgis_data:
-  minio_data:
+  s3_data:
