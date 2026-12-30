@@ -72,6 +72,7 @@ def main() -> int:
         (dummy,),
         str(out_path),
         opset_version=args.opset,
+        dynamo=False,
         input_names=["image_chw"],
         output_names=["boxes", "labels", "scores"],
         dynamic_axes={

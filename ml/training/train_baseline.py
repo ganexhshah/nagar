@@ -104,7 +104,7 @@ def main() -> int:
     )
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--batch-size", type=int, default=4)
-    parser.add_argument("--lr", type=float, default=5e-4)
+    parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--no-pretrained", action="store_true")
     parser.add_argument("--out-weights", type=str, default="ml/weights/baseline.pt")
@@ -112,6 +112,7 @@ def main() -> int:
 
     seed_everything(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    use_amp = device.type == "cuda"
 
     dataset = YoloRoadDamageDataset(Path(args.images_dir), Path(args.labels_dir))
     if len(dataset) == 0:
@@ -135,6 +136,18 @@ def main() -> int:
         lr=args.lr,
         weight_decay=1e-4,
     )
+    total_steps = max(1, len(loader) * args.epochs)
+    warmup_steps = max(1, min(len(loader), int(0.1 * total_steps)))
+
+    def lr_lambda(step: int) -> float:
+        if step < warmup_steps:
+            return float(step + 1) / float(warmup_steps)
+        progress = (step - warmup_steps) / max(1, total_steps - warmup_steps)
+        import math
+        return max(0.05, 0.5 * (1.0 + math.cos(math.pi * progress)))
+
+    scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
+    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
 
     history = []
     for epoch in range(1, args.epochs + 1):
@@ -145,19 +158,25 @@ def main() -> int:
             images = [img.to(device) for img in images]
             targets = [{k: v.to(device) for k, v in t.items()} for t in targets]
 
-            loss_dict = model(images, targets)
-            losses = sum(loss for loss in loss_dict.values())
-
             optimizer.zero_grad()
-            losses.backward()
-            optimizer.step()
+            with torch.amp.autocast("cuda", enabled=use_amp):
+                loss_dict = model(images, targets)
+                losses = sum(loss for loss in loss_dict.values())
+
+            scaler.scale(losses).backward()
+            scaler.unscale_(optimizer)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=5.0)
+            scaler.step(optimizer)
+            scaler.update()
+            scheduler.step()
 
             running_loss += float(losses.item())
             steps += 1
 
         avg_loss = running_loss / max(steps, 1)
-        history.append({"epoch": epoch, "train_loss": round(avg_loss, 4)})
-        print(f"Epoch {epoch}/{args.epochs} — train_loss: {avg_loss:.4f}")
+        curr_lr = optimizer.param_groups[0]["lr"]
+        history.append({"epoch": epoch, "train_loss": round(avg_loss, 4), "lr": round(curr_lr, 6)})
+        print(f"Epoch {epoch}/{args.epochs} — train_loss: {avg_loss:.4f} (lr={curr_lr:.6f})")
 
     out_path = Path(args.out_weights)
     out_path.parent.mkdir(parents=True, exist_ok=True)

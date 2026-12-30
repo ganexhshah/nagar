@@ -36,9 +36,9 @@ This is the living tracker for what has been done, what is in progress, and what
 - [x] Set up reproducible Python / PyTorch environment (`ml/.venv`, `ml/requirements.txt`, `.gitignore`)
 - [x] Build first AI prototype (`ml/nagar_ai/`: PyTorch TorchVision detector, OpenCV image/video pipeline, visualizer, CLI, `ml/training/train_baseline.py`, `ml/evaluation/evaluate.py`) and verify end-to-end smoke test
 - [x] Add Google Colab GPU workflow notebook (`ml/notebooks/NAGAR_X_Colab_Pipeline.ipynb`) with Drive persistence so training/inference runs on cloud GPUs instead of the local laptop GPU
-- [ ] Inspect public road-damage datasets (RDD2022) and standardize class mapping
-- [ ] Train baseline detector on RDD2022 with geographically/session-separated train / validation / held-out test splits
-- [ ] Generate baseline evaluation report (precision, recall, F1, mAP, error analysis) and Model Card v0.1
+- [x] Inspect public road-damage datasets (RDD2022) and standardize class mapping
+- [x] Train baseline detector on RDD2022 India (`EXP-01 Run 0`, 1,500 images, contiguous splits) on Colab T4 GPU and record held-out validation metrics (Macro F1 `0.1447`, `mAP@0.50: 0.1099`, `alligator_cracking` F1 `0.4583`, Hard-Negative FP `0.0370/img`)
+- [ ] Run tuned RDD2022 training (`EXP-01 Run 1`: `lr=1e-4` + warmup + cosine decay + grad clipping + CUDA AMP + full India/Japan/China_M) and generate Model Card v0.1
 
 ### 4. Phase 2 — Local Nepal Data & Validation
 - [ ] Collect permissioned pilot images/video across varied local road, lighting, and weather conditions
@@ -93,3 +93,4 @@ This is the living tracker for what has been done, what is in progress, and what
 - Verified end-to-end execution of `NAGAR_X_Colab_Pipeline.ipynb` on Google Colab **Tesla T4 GPU (15 GB VRAM)** (`PyTorch 2.14.1+cu130`, `CUDA: True`): cloned `ganexhshah/nagar`, trained `mobilenet_v3_fpn` (3 epochs, `train_loss: 2.5009 → 0.8371`, saved to `MyDrive/nagar-x/weights/nagar_mobilenet_v3_fpn.pt`), ran CUDA inference + GPS/GeoJSON/OpenStreetMap export (`482.8 ms`), and ran `evaluate.py` cleanly.
 - Added `ml/training/prepare_rdd2022.py` (official Pascal VOC XML `D40`/`D00`/`D10`/`D20` → YOLO converter with contiguous block splits), `ml/training/export_onnx.py`, and upgraded `NAGAR_X_Colab_Pipeline.ipynb` to stream `RDD2022_India` from official Figshare via `remotezip` on Colab T4 GPU.
 - Switched local S3 object storage in `infra/docker/docker-compose.yml` from MinIO to Apache-2.0 **SeaweedFS**, switched `services/ai-worker/Dockerfile` to CPU-only PyTorch wheels (zero local GPU load), booted all 5 containers (`docker compose up -d --build`), and passed all 7 live integration checks: PostGIS 3.4 `READY`, Spring Boot Core API incident creation (`NGX-81114119`), `reported → verified` transition, PostGIS `ST_DWithin` spatial query, append-only audit events, FastAPI AI Worker `READY` (`cpu`), and Next.js Dashboard HTTP `200`.
+- Completed **EXP-01 Run 0** on Google Colab **Tesla T4 GPU** with real **RDD2022 India** (1,125 train / 225 val / 150 test via Figshare `remotezip`): recorded honest held-out validation metrics (Macro P=`0.1609`, R=`0.1369`, F1=`0.1447`, `mAP@0.50=0.1099`, `alligator_cracking` F1=`0.4583`, Hard-Negative FP=`0.0370/img`), diagnosed LR drift (`5e-4` without warmup/decay), and upgraded `train_baseline.py` (`lr=1e-4`, linear warmup, cosine decay, grad clipping, CUDA AMP) + `export_onnx.py` (`dynamo=False` + `onnxscript`).
