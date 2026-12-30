@@ -19,7 +19,7 @@ NAGAR-X is an AI-assisted infrastructure observation and incident-management sys
 | **Operations Dashboard** | Next.js 15, React 19, TypeScript | [apps/dashboard/](apps/dashboard/) | Reviewer queue, status/class filters, transition actions, OSM links |
 | **Mobile Capture App** | Flutter (Material 3) | [apps/mobile/](apps/mobile/) | Privacy notice, GPS accuracy metadata, offline idempotent upload queue |
 | **Edge Processing Engine** | Rust | [edge/agent/](edge/agent/) | WGS 84 validation, local disk-backed offline spool, unit tests (Phase 6+ foundation) |
-| **Local Stack** | Docker Compose (PostGIS + MinIO + Services) | [infra/docker/docker-compose.yml](infra/docker/docker-compose.yml) | Containerized full-stack startup |
+| **Local Stack** | Docker Compose (PostGIS + SeaweedFS S3 + Services) | [infra/docker/docker-compose.yml](infra/docker/docker-compose.yml) | Verified live (`docker compose up -d --build`, all 5 containers healthy) |
 
 ---
 
@@ -64,4 +64,4 @@ docker compose up --build
 - Core API: `http://localhost:8080/api/v1/health/live`
 - AI Worker: `http://localhost:8000/health/live`
 - Operations Dashboard: `http://localhost:3000`
-- MinIO Console: `http://localhost:9001`
+- SeaweedFS S3 API: `http://localhost:9000` (Master UI: `http://localhost:9333`)
